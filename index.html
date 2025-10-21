@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apresentação Técnica - Deploy Diagnóstico ESG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #00ff00;
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px;
+            background: #0f0f23;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: slideIn 0.5s ease;
+            border: 2px solid #00ff00;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        h2 {
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            color: #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        h3 {
+            font-size: 1.6em;
+            margin: 20px 0 10px 0;
+            color: #ffff00;
+        }
+
+        p, li {
+            font-size: 1.2em;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .code-block {
+            background: #000;
+            border: 1px solid #00ff00;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            overflow-x: auto;
+        }
+
+        .command {
+            color: #ffff00;
+            font-weight: bold;
+        }
+
+        .comment {
+            color: #888;
+        }
+
+        .highlight {
+            background: rgba(0,255,0,0.1);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #00ff00;
+        }
+
+        .warning {
+            background: rgba(255,0,0,0.1);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #ff0000;
+            color: #ff6b6b;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: #000;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            font-size: 1.2em;
+            color: #00ff00;
+        }
+
+        .logo {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: #00ff00;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #000;
+            font-size: 1.3em;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .box {
+            background: rgba(0,255,0,0.05);
+            padding: 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th {
+            background: rgba(0,255,0,0.2);
+            padding: 12px;
+            border: 1px solid #00ff00;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border: 1px solid #00ff00;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li:before {
+            content: "▸ ";
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .file-tree {
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+        }
+
+        .file-tree .folder:before {
+            content: "📁 ";
+        }
+
+        .file-tree .file:before {
+            content: "📄 ";
+        }
+
+        .status-ok {
+            color: #00ff00;
+        }
+
+        .status-warning {
+            color: #ffff00;
+        }
+
+        .status-error {
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">HUPDATA</div>
+    <div class="slide-number" id="slideNumber">1 / 12</div>
+
+    <div class="presentation" id="presentation">
+        
+        <!-- SLIDE 1: Capa -->
+        <div class="slide active">
+            <div class="slide-content">
+                <h1>⚙️ GUIA TÉCNICO DE DEPLOY</h1>
+                <h2>Diagnóstico ESG - Sistema Completo</h2>
+                <div class="highlight">
+                    <p style="font-size: 1.5em;"><strong>Para: Equipe de Suporte e Deploy</strong></p>
+                    <p>Outubro 2025 | Versão 2.1.0</p>
+                </div>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="box">
+                        <h3>Stack Tecnológico</h3>
+                        <ul>
+                            <li>Node.js 18+</li>
+                            <li>Express.js</li>
+                            <li>HTML5 + CSS3 + JavaScript</li>
+                            <li>API Brevo (Sendinblue)</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Arquitetura</h3>
+                        <ul>
+                            <li>Frontend: SPA (Single Page)</li>
+                            <li>Backend: REST API</li>
+                            <li>Integração: Webhook Brevo</li>
+                            <li>Deploy: Digital Ocean</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Estrutura do Projeto -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>📁 Estrutura de Arquivos</h2>
+                <div class="code-block file-tree">
+diagnostico-esg/
+├── <span class="folder">public/</span>
+│   └── <span class="file">index.html</span>          <span class="comment"># Frontend (formulário + resultado)</span>
+│   └── <span class="file">admin.html</span>          <span class="comment"># Dashboard administrativo</span>
+├── <span class="file">server.js</span>               <span class="comment"># Backend API + Integração Brevo</span>
+├── <span class="file">package.json</span>            <span class="comment"># Dependências npm</span>
+├── <span class="file">.env</span>                    <span class="comment"># Variáveis de ambiente (NUNCA commitar!)</span>
+├── <span class="file">.env.example</span>            <span class="comment"># Template das variáveis</span>
+├── <span class="file">.gitignore</span>              <span class="comment"># Ignorar .env e node_modules</span>
+└── <span class="file">diagnostics.json</span>        <span class="comment"># Banco de dados (arquivo JSON)</span>
+                </div>
+                <div class="warning">
+                    <strong>⚠️ ATENÇÃO:</strong> O arquivo .env contém credenciais sensíveis e NUNCA deve ser commitado no Git!
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Dependências -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>📦 Dependências (package.json)</h2>
+                <div class="code-block">
+{
+  "name": "diagnostico-esg-hupdata",
+  "version": "2.1.0",
+  "description": "Sistema de diagnóstico ESG",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",      <span class="comment">// Framework web</span>
+    "cors": "^2.8.5",           <span class="comment">// CORS para API</span>
+    "dotenv": "^16.3.1",        <span class="comment">// Variáveis de ambiente</span>
+    "axios": "^1.5.0"           <span class="comment">// Cliente HTTP para Brevo</span>
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"         <span class="comment">// Auto-reload em desenvolvimento</span>
+  }
+}
+                </div>
+                <div class="highlight">
+                    <h3>Instalação:</h3>
+                    <p><span class="command">npm install</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Variáveis de Ambiente -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>🔐 Configuração (.env)</h2>
+                <div class="code-block">
+<span class="comment"># Servidor</span>
+PORT=3000
+NODE_ENV=production
+
+<span class="comment"># Brevo (Sendinblue) - API de Email Marketing</span>
+BREVO_API_KEY=<span class="command">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxkey</span>
+BREVO_LIST_ID=<span class="command">268</span>                    <span class="comment"># ID da lista de contatos</span>
+BREVO_TEMPLATE_ID=<span class="command">297</span>                <span class="comment"># ID do template de email</span>
+BREVO_SENDER_EMAIL=contato@hupdata.com.br
+BREVO_SENDER_NAME=HupData - Diagnóstico ESG
+
+<span class="comment"># Configurações opcionais</span>
+BREVO_ENABLED=true                   <span class="comment"># Ativar/Desativar integração</span>
+DEBUG_MODE=false                     <span class="comment"># Logs detalhados</span>
+                </div>
+                <div class="warning">
+                    <strong>🔒 IMPORTANTE:</strong>
+                    <ul>
+                        <li>Criar arquivo .env na raiz do projeto</li>
+                        <li>Copiar valores do .env.example</li>
+                        <li>Preencher com credenciais reais</li>
+                        <li>NUNCA compartilhar ou commitar</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Fluxo de Dados -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>🔄 Fluxo de Dados do Sistema</h2>
+                <div class="code-block">
+<span class="comment">1. USUÁRIO ACESSA</span>
+   └─→ http://localhost:3000 (ou domínio de produção)
+
+<span class="comment">2. PREENCHE FORMULÁRIO</span>
+   └─→ 5 perguntas + dados pessoais
+   └─→ JavaScript calcula pontuação no frontend
+
+<span class="comment">3. SUBMIT → POST /api/diagnostico</span>
+   └─→ server.js recebe dados
+   └─→ Valida e sanitiza
+   └─→ Salva em diagnostics.json
+   └─→ Calcula métricas adicionais
+
+<span class="comment">4. INTEGRAÇÃO BREVO</span>
+   └─→ POST https://api.brevo.com/v3/contacts (criar/atualizar)
+   └─→ POST https://api.brevo.com/v3/smtp/email (enviar email)
+   └─→ Adiciona à lista ID 268
+   └─→ Dispara sequência automática
+
+<span class="comment">5. RESPOSTA AO USUÁRIO</span>
+   └─→ JSON { success: true, id: "xxx" }
+   └─→ Frontend exibe resultado
+   └─→ Email enviado em segundo plano
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Endpoints da API -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>🛠️ Endpoints da API</h2>
+                <table>
+                    <tr>
+                        <th>Método</th>
+                        <th>Endpoint</th>
+                        <th>Descrição</th>
+                    </tr>
+                    <tr>
+                        <td class="status-ok">GET</td>
+                        <td>/</td>
+                        <td>Serve index.html (formulário)</td>
+                    </tr>
+                    <tr>
+                        <td class="status-ok">GET</td>
+                        <td>/admin.html</td>
+                        <td>Dashboard administrativo</td>
+                    </tr>
+                    <tr>
+                        <td class="status-ok">POST</td>
+                        <td>/api/diagnostico</td>
+                        <td>Recebe e salva diagnóstico</td>
+                    </tr>
+                    <tr>
+                        <td class="status-ok">GET</td>
+                        <td>/api/diagnosticos</td>
+                        <td>Lista todos os diagnósticos</td>
+                    </tr>
+                    <tr>
+                        <td class="status-ok">GET</td>
+                        <td>/health</td>
+                        <td>Health check (status do servidor)</td>
+                    </tr>
+                </table>
+                <div class="highlight">
+                    <h3>Exemplo de Request:</h3>
+                    <div class="code-block">
+POST /api/diagnostico
+Content-Type: application/json
+
+{
+  "nome": "João Silva",
+  "cargo": "Gerente",
+  "email": "joao@empresa.com",
+  "whatsapp": "+55 11 99999-9999",
+  "empresa": "Empresa XYZ",
+  "setor": "Tecnologia",
+  "respostas": ["A", "B", "C", "A", "B"],
+  "totalScore": 14,
+  "level": "Intermediário"
+}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Integração Brevo - Código -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>🤖 Integração Brevo (Código)</h2>
+                <div class="code-block">
+<span class="comment">// Função de envio para Brevo</span>
+async function enviarParaBrevo(dados) {
+    <span class="comment">// 1. Headers de autenticação</span>
+    const headers = {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json'
+    };
+
+    <span class="comment">// 2. Criar/Atualizar contato</span>
+    await axios.post('https://api.brevo.com/v3/contacts', {
+        email: dados.email,
+        attributes: {
+            NOME: dados.nome,
+            CARGO: dados.cargo,
+            PONTUACAO_ESG: dados.totalScore,
+            NIVEL_MATURIDADE: dados.level,
+            <span class="comment">// ... mais 10 campos</span>
+        },
+        listIds: [268],
+        updateEnabled: true
+    }, { headers });
+
+    <span class="comment">// 3. Enviar email transacional</span>
+    await axios.post('https://api.brevo.com/v3/smtp/email', {
+        templateId: 297,
+        to: [{ email: dados.email, name: dados.nome }],
+        params: { <span class="comment">/* variáveis do template */</span> }
+    }, { headers });
+}
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Passo a Passo Deploy - Local -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>🖥️ Deploy Local (Teste)</h2>
+                <div class="code-block">
+<span class="comment"># 1. Clonar/Baixar projeto</span>
+<span class="command">cd /var/www</span>
+<span class="command">git clone https://github.com/hupdata/diagnostico-esg.git</span>
+<span class="command">cd diagnostico-esg</span>
+
+<span class="comment"># 2. Instalar Node.js (se necessário)</span>
+<span class="command">curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -</span>
+<span class="command">sudo apt install -y nodejs</span>
+
+<span class="comment"># 3. Instalar dependências</span>
+<span class="command">npm install</span>
+
+<span class="comment"># 4. Configurar variáveis de ambiente</span>
+<span class="command">cp .env.example .env</span>
+<span class="command">nano .env</span>  <span class="comment"># Editar com credenciais reais</span>
+
+<span class="comment"># 5. Testar localmente</span>
+<span class="command">npm start</span>
+
+<span class="comment"># 6. Acessar no navegador</span>
+<span class="comment"># http://localhost:3000</span>
+                </div>
+                <div class="highlight">
+                    <p><strong class="status-ok">✓</strong> Se aparecer "Servidor rodando em http://localhost:3000", está funcionando!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Deploy Produção - Digital Ocean -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>☁️ Deploy em Produção (Digital Ocean)</h2>
+                <div class="code-block">
+<span class="comment"># 1. Criar Droplet Ubuntu 22.04</span>
+<span class="comment"># - Plano: Basic $6/mês (1GB RAM)</span>
+<span class="comment"># - Região: São Paulo ou Miami</span>
+
+<span class="comment"># 2. Conectar via SSH</span>
+<span class="command">ssh root@SEU-IP-DO-DROPLET</span>
+
+<span class="comment"># 3. Atualizar sistema</span>
+<span class="command">apt update && apt upgrade -y</span>
+
+<span class="comment"># 4. Instalar Node.js</span>
+<span class="command">curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -</span>
+<span class="command">apt install -y nodejs</span>
+
+<span class="comment"># 5. Instalar PM2 (gerenciador de processos)</span>
+<span class="command">npm install -g pm2</span>
+
+<span class="comment"># 6. Clonar projeto</span>
+<span class="command">cd /var/www</span>
+<span class="command">git clone https://github.com/hupdata/diagnostico-esg.git</span>
+<span class="command">cd diagnostico-esg</span>
+
+<span class="comment"># 7. Instalar dependências</span>
+<span class="command">npm install --production</span>
+
+<span class="comment"># 8. Configurar .env</span>
+<span class="command">nano .env</span>  <span class="comment"># Colar credenciais de produção</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: PM2 e Nginx -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>🔧 Configurar PM2 + Nginx</h2>
+                <div class="code-block">
+<span class="comment"># 1. Iniciar com PM2</span>
+<span class="command">pm2 start server.js --name "diagnostico-esg"</span>
+<span class="command">pm2 startup systemd</span>  <span class="comment"># Executar comando que aparecer</span>
+<span class="command">pm2 save</span>
+
+<span class="comment"># 2. Instalar Nginx</span>
+<span class="command">apt install -y nginx</span>
+
+<span class="comment"># 3. Criar configuração do site</span>
+<span class="command">nano /etc/nginx/sites-available/diagnostico-esg</span>
+                </div>
+                <div class="code-block">
+<span class="comment"># Conteúdo do arquivo Nginx:</span>
+server {
+    listen 80;
+    server_name diagnostico-esg.hupdata.com.br;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+                </div>
+                <div class="code-block">
+<span class="comment"># 4. Ativar site</span>
+<span class="command">ln -s /etc/nginx/sites-available/diagnostico-esg /etc/nginx/sites-enabled/</span>
+<span class="command">nginx -t</span>  <span class="comment"># Testar configuração</span>
+<span class="command">systemctl restart nginx</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: SSL e Monitoramento -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>🔒 SSL (HTTPS) + Monitoramento</h2>
+                <div class="code-block">
+<span class="comment"># Instalar Certbot (Let's Encrypt)</span>
+<span class="command">apt install -y certbot python3-certbot-nginx</span>
+
+<span class="comment"># Obter certificado SSL (gratuito)</span>
+<span class="command">certbot --nginx -d diagnostico-esg.hupdata.com.br</span>
+
+<span class="comment"># Renovação automática já está configurada!</span>
+                </div>
+                <div class="highlight">
+                    <h3>Comandos PM2 Úteis:</h3>
+                    <div class="code-block">
+<span class="command">pm2 status</span>              <span class="comment"># Ver status da aplicação</span>
+<span class="command">pm2 logs diagnostico-esg</span> <span class="comment"># Ver logs em tempo real</span>
+<span class="command">pm2 restart diagnostico-esg</span> <span class="comment"># Reiniciar aplicação</span>
+<span class="command">pm2 stop diagnostico-esg</span> <span class="comment"># Parar aplicação</span>
+<span class="command">pm2 monit</span>               <span class="comment"># Monitor de recursos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Checklist Final e Troubleshooting -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>✅ Checklist Final + Troubleshooting</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3 class="status-ok">Checklist de Deploy:</h3>
+                        <ul>
+                            <li>Node.js 18+ instalado</li>
+                            <li>Dependências instaladas (npm install)</li>
+                            <li>.env configurado com credenciais reais</li>
+                            <li>PM2 rodando a aplicação</li>
+                            <li>Nginx configurado como proxy</li>
+                            <li>SSL/HTTPS ativo (Certbot)</li>
+                            <li>Firewall configurado (porta 80, 443, SSH)</li>
+                            <li>Brevo API testada e funcionando</li>
+                            <li>Domínio apontando para o IP</li>
+                            <li>Backup configurado</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="status-warning">Troubleshooting:</h3>
+                        <div class="code-block">
+<span class="comment"># Erro: porta 3000 já em uso</span>
+<span class="command">lsof -i :3000</span>
+<span class="command">kill -9 PID</span>
+
+<span class="comment"># Erro: Brevo 401 Unauthorized</span>
+<span class="comment"># → Verificar BREVO_API_KEY no .env</span>
+
+<span class="comment"># Erro: Cannot find module</span>
+<span class="command">npm install</span>
+
+<span class="comment"># Erro: EACCES permission denied</span>
+<span class="command">sudo chown -R $USER /var/www</span>
+
+<span class="comment"># Verificar logs</span>
+<span class="command">pm2 logs diagnostico-esg --lines 100</span>
+
+<span class="comment"># Testar API manualmente</span>
+<span class="command">curl http://localhost:3000/health</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="warning">
+                    <strong>🆘 SUPORTE:</strong>
+                    <ul>
+                        <li>Documentação completa: README.md no projeto</li>
+                        <li>Logs: pm2 logs diagnostico-esg</li>
+                        <li>Email: suporte@hupdata.com.br</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousSlide()">← Anterior</button>
+        <button class="nav-btn" onclick="nextSlide()">Próximo →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('slideNumber').textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Navegação por teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+    </script>
+</body>
+</html>
